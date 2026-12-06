@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Anybody, Atkinson_Hyperlegible_Next, Gentium_Book_Plus } from "next/font/google";
+import SiteNav from "@/components/SiteNav";
+import { themeInitScript } from "@/components/ThemeSwitch";
 import { categories } from "@/lib/words";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -28,7 +30,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${ipa.variable}`}>
+    <html
+      lang="en"
+      className={`${display.variable} ${body.variable} ${ipa.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <a className="skip" href="#main">
           Skip to content
@@ -40,13 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="dot">·</span>
               <span className="syl-off">right</span>
             </Link>
-            <nav aria-label="Browse by topic">
-              {Object.entries(categories).map(([slug, name]) => (
-                <Link key={slug} href={`/words/${slug}`}>
-                  {name}
-                </Link>
-              ))}
-            </nav>
+            <SiteNav topics={Object.entries(categories).map(([slug, name]) => ({ slug, name }))} />
           </div>
         </header>
         <main id="main" className="wrap">

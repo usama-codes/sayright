@@ -20,10 +20,13 @@
   --poor-bg: #f8deda;
   --radius: 6px;
   --measure: 68ch;
+  color-scheme: light;
 }
 
+/* Dark theme: follows the device unless the visitor picked Light or Dark
+   (stored choice is applied as data-theme on <html> before first paint). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #121816;
     --sheet: #19211e;
     --ink: #e4eae6;
@@ -38,7 +41,25 @@
     --fair-bg: #33270f;
     --poor: #ff8a7a;
     --poor-bg: #3a1b17;
+    color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --paper: #121816;
+  --sheet: #19211e;
+  --ink: #e4eae6;
+  --graphite: #9aa7a0;
+  --rule: #2b3631;
+  --teal: #4fc1b0;
+  --on-teal: #0e1513;
+  --rec: #ff7a6b;
+  --good: #6bd08a;
+  --good-bg: #18301f;
+  --fair: #f0b45a;
+  --fair-bg: #33270f;
+  --poor: #ff8a7a;
+  --poor-bg: #3a1b17;
+  color-scheme: dark;
 }
 
 /* ── Base ───────────────────────────────────────────────────────────── */
@@ -169,18 +190,184 @@ a {
   font-size: 1.7rem;
   line-height: 1;
 }
-.masthead nav {
+/* desktop: topics inline; mobile: Menu button + sidebar */
+.nav-inline {
   display: flex;
   gap: 4px 18px;
   flex-wrap: wrap;
   font-size: 0.92rem;
 }
-.masthead nav a {
+.nav-inline a,
+.drawer-links a {
   color: var(--graphite);
   text-decoration: none;
 }
-.masthead nav a:hover {
+.nav-inline a:hover,
+.nav-inline a[aria-current="page"] {
   color: var(--ink);
+}
+.nav-inline-theme {
+  margin-left: auto;
+}
+.menu-btn {
+  display: none;
+}
+
+.theme-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.theme-switch button {
+  font: inherit;
+  font-size: 0.8rem;
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--graphite);
+  cursor: pointer;
+}
+.theme-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.drawer,
+.drawer-scrim {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .masthead-row {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .nav-inline,
+  .nav-inline-theme {
+    display: none;
+  }
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 8px 14px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    background: transparent;
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .burger,
+  .burger::before,
+  .burger::after {
+    display: block;
+    width: 16px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+  }
+  .burger {
+    position: relative;
+  }
+  .burger::before,
+  .burger::after {
+    content: "";
+    position: absolute;
+    left: 0;
+  }
+  .burger::before {
+    top: -5px;
+  }
+  .burger::after {
+    top: 5px;
+  }
+
+  .drawer-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 20;
+  }
+  .drawer-scrim.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(320px, 86vw);
+    padding: 18px 20px 28px;
+    background: var(--paper);
+    border-left: 1px solid var(--rule);
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    z-index: 21;
+    overflow-y: auto;
+  }
+  .drawer.open {
+    transform: none;
+  }
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .drawer-close {
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .drawer-links {
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer-links a {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+  .drawer-links a[aria-current="page"] {
+    color: var(--teal);
+    font-weight: 700;
+  }
+  .drawer-theme {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .drawer-theme .theme-switch button {
+    font-size: 0.95rem;
+    padding: 8px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer-scrim {
+    transition: none;
+  }
 }
 
 main {
