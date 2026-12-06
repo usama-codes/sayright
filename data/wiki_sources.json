@@ -1,0 +1,28 @@
+{
+  "brands": [
+    "cat:Luxury brands", "cat:Car brands", "cat:Watch brands", "cat:Champagne producers",
+    "cat:Automotive companies of Germany", "list:List of fashion designers",
+    "list:List of largest technology companies by revenue"
+  ],
+  "names": [
+    "cat:Ballon d'Or winners", "cat:Best Actor Academy Award winners",
+    "cat:Best Actress Academy Award winners", "cat:21st-century Irish actresses",
+    "cat:Formula One World Drivers' Champions", "list:List of NBA All-Stars",
+    "cat:Romantic composers", "cat:19th-century German philosophers",
+    "cat:Greek gods", "list:List of Irish-language given names"
+  ],
+  "places": [
+    "list:List of cities in the United Kingdom", "list:List of towns in England",
+    "cat1:County towns in England", "list:List of national capitals",
+    "list:List of United States cities by population", "list:List of cities in Australia"
+  ],
+  "food": [
+    "cat:French cheeses", "cat:Italian cheeses", "cat:Types of pasta", "cat:Italian desserts",
+    "cat:French desserts", "cat:Japanese cuisine", "cat:Vietnamese cuisine", "cat:Greek cuisine",
+    "cat:Mexican cuisine", "cat:Korean cuisine", "cat:Indian cuisine", "cat:Sushi",
+    "cat:Red wine grape varieties"
+  ],
+  "medical": [
+    "cat:World Health Organization essential medicines"
+  ]
+}

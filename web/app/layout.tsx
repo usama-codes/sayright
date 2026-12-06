@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Anybody, Atkinson_Hyperlegible_Next, Gentium_Book_Plus } from "next/font/google";
+import { categories } from "@/lib/words";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import "./globals.css";
+
+const display = Anybody({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--f-display" });
+const body = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], variable: "--f-body", adjustFontFallback: false });
+const ipa = Gentium_Book_Plus({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], variable: "--f-ipa" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME}: how to pronounce names, brands and places`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description:
+    "Hear how names, brands, places and medicines are pronounced, then record yourself and see which sounds you got wrong. Free, no sign-up.",
+  openGraph: { siteName: SITE_NAME, type: "website" },
+  // Google Search Console ownership check (HTML-tag method): set this env var on Vercel.
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${display.variable} ${body.variable} ${ipa.variable}`}>
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <header className="masthead">
+          <div className="wrap masthead-row">
+            <Link href="/" className="wordmark" aria-label={`${SITE_NAME} home`}>
+              <span className="syl-on">say</span>
+              <span className="dot">·</span>
+              <span className="syl-off">right</span>
+            </Link>
+            <nav aria-label="Browse by topic">
+              {Object.entries(categories).map(([slug, name]) => (
+                <Link key={slug} href={`/words/${slug}`}>
+                  {name}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </header>
+        <main id="main" className="wrap">
+          {children}
+        </main>
+        <footer className="colophon">
+          <div className="wrap">
+            <p>
+              {SITE_NAME} listens for individual speech sounds using a phoneme-recognition model.
+              Recordings are checked and deleted, never stored.
+            </p>
+            <p>
+              Pronunciations marked as sourced come from Wikipedia and Wiktionary (CC BY-SA 4.0);
+              recordings from Wikimedia Commons.
+            </p>
+          </div>
+        </footer>
+        <Analytics />
+        <SpeedInsights />
+      </body>
+    </html>
+  );
+}
