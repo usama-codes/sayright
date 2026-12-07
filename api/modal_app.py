@@ -27,6 +27,7 @@ image = (
         "HF_HUB_OFFLINE": "1",
         "SAYRIGHT_PRELOAD": "0",  # loaded in @modal.enter below, before the memory snapshot
         "SAYRIGHT_THREADS": "2",
+        "SAYRIGHT_STORE": "modal",  # word suggestions go to the "sayright-suggestions" modal.Dict
         "SAYRIGHT_CORS": os.environ.get("SAYRIGHT_CORS", "http://localhost:3000"),
         "SAYRIGHT_CORS_REGEX": os.environ.get("SAYRIGHT_CORS_REGEX", ""),
     })
@@ -43,6 +44,9 @@ app = modal.App("sayright-api")
     scaledown_window=300,  # stay warm 5 min after the last request
     max_containers=3,
     enable_memory_snapshot=True,  # restore the loaded model from a snapshot: faster cold starts
+    # SAYRIGHT_ADMIN_KEY guards GET /api/suggestions; create it once with
+    #   modal secret create sayright-admin SAYRIGHT_ADMIN_KEY=<random>
+    secrets=[modal.Secret.from_name("sayright-admin")],
 )
 @modal.concurrent(max_inputs=4)
 class API:

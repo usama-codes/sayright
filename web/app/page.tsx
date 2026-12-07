@@ -58,6 +58,10 @@ export default function Home() {
           );
         })}
       </ul>
+
+      <p className="fine suggest-cta">
+        Can&apos;t find a name or word? <Link href="/suggest">Suggest it</Link> and we&apos;ll add it.
+      </p>
     </>
   );
 }

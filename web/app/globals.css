@@ -876,3 +876,67 @@ main {
 .crumbs a {
   color: inherit;
 }
+
+/* suggest a word */
+.nav-inline a.nav-suggest {
+  color: var(--teal);
+}
+.suggest-cta {
+  margin-top: 40px;
+}
+.suggest-form {
+  display: grid;
+  gap: 20px;
+  max-width: 560px;
+  margin-bottom: 48px;
+}
+.suggest-form .field {
+  display: grid;
+  gap: 6px;
+}
+.suggest-form label {
+  font-weight: 700;
+}
+.suggest-form .optional {
+  font-weight: 400;
+  color: var(--graphite);
+}
+.suggest-form input,
+.suggest-form select,
+.suggest-form textarea {
+  min-height: 48px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.suggest-form textarea {
+  resize: vertical;
+}
+.suggest-form input:focus-visible,
+.suggest-form select:focus-visible,
+.suggest-form textarea:focus-visible {
+  border-color: var(--teal);
+  outline: none;
+}
+.suggest-form .fine {
+  margin: 0;
+}
+.suggest-form .btn {
+  justify-self: start;
+}
+.suggest-form .sent {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--good);
+  background: var(--sheet);
+}
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

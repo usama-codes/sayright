@@ -60,7 +60,8 @@ export default function WordSearch({ index }: { index: Entry[] }) {
         <>
           <p className="fine">
             “{freeText}” isn&apos;t in the dictionary yet. You can still record it and we&apos;ll
-            check it against a standard pronunciation.
+            check it against a standard pronunciation, or{" "}
+            <a href={`/suggest?word=${encodeURIComponent(freeText)}`}>suggest we add it</a>.
           </p>
           <PracticeWidget key={freeText} text={freeText} />
         </>

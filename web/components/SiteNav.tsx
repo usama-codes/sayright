@@ -47,6 +47,9 @@ export default function SiteNav({ topics }: { topics: Topic[] }) {
     <>
       <nav className="nav-inline" aria-label="Browse by topic">
         {links}
+        <Link href="/suggest" className="nav-suggest" aria-current={pathname === "/suggest" ? "page" : undefined}>
+          Suggest a word
+        </Link>
       </nav>
       <div className="nav-inline-theme">
         <ThemeSwitch />
@@ -83,6 +86,9 @@ export default function SiteNav({ topics }: { topics: Topic[] }) {
             Home
           </Link>
           {links}
+          <Link href="/suggest" aria-current={pathname === "/suggest" ? "page" : undefined} onClick={() => setOpen(false)}>
+            Suggest a word
+          </Link>
         </nav>
         <div className="drawer-theme">
           <span className="eyebrow">Theme</span>
