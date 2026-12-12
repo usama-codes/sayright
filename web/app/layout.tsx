@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Anybody, Atkinson_Hyperlegible_Next, Gentium_Book_Plus } from "next/font/google";
@@ -69,6 +70,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
         <Analytics />
         <SpeedInsights />
+        <Script
+          src="https://analytics.ahrefs.com/analytics.js"
+          data-key="M51QBJIr8Te5VS9KLtQGCQ"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
