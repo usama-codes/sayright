@@ -9,4 +9,5 @@ web/.next/
 web/.env*.local
 # misc
 .DS_Store
+.vercel/
 web/.vercel/

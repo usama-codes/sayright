@@ -33,16 +33,32 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# How many reverse proxies you run in front of the API that each append the caller's address
+# to X-Forwarded-For (e.g. 1 for a single nginx). Leave at 0 on Modal: it puts the real
+# client address in request.client and strips any X-Forwarded-For the client sends. Never
+# read the *leftmost* entry: the client writes that one itself, so it can be anything.
+TRUSTED_PROXIES = int(os.environ.get("SAYRIGHT_TRUSTED_PROXIES", "0"))
+_SWEEP_AT = 10_000  # tracked IPs before idle ones are dropped, so memory stays bounded
+
 _hits: dict[str, deque[float]] = defaultdict(deque)
 _suggest_hits: dict[str, deque[float]] = defaultdict(deque)
 
 
+def client_ip(request: Request) -> str:
+    if TRUSTED_PROXIES > 0:
+        chain = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+        if len(chain) >= TRUSTED_PROXIES:
+            return chain[-TRUSTED_PROXIES]
+    return request.client.host if request.client else "?"
+
+
 def _rate_limit(request: Request, limit: int = RATE_LIMIT, hits: dict | None = None) -> None:
-    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
-        request.client.host if request.client else "?"
-    )
+    hits = _hits if hits is None else hits
     now = time.monotonic()
-    q = (_hits if hits is None else hits)[ip]
+    if len(hits) > _SWEEP_AT:
+        for k in [k for k, q in hits.items() if not q or now - q[-1] > 60]:
+            del hits[k]
+    q = hits[client_ip(request)]
     while q and now - q[0] > 60:
         q.popleft()
     if len(q) >= limit:

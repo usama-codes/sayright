@@ -36,3 +36,40 @@ def test_suggest_rejects_junk_and_honeypot(tmp_path, monkeypatch):
     assert c.post("/api/suggest", json={"word": "x" * 61}).status_code == 422
     assert c.post("/api/suggest", json={"word": "Spam", "website": "http://x"}).json() == {"ok": True}
     assert c.get("/api/suggestions/stats").json() == {"words": 0, "suggestions": 0}
+
+
+def test_rate_limit_ignores_spoofed_forwarded_for(tmp_path, monkeypatch):
+    c = make_client(tmp_path, monkeypatch)
+    codes = [
+        c.post("/api/suggest", json={"word": f"Word{i}"}, headers={"x-forwarded-for": f"10.0.0.{i}"}).status_code
+        for i in range(11)
+    ]
+    assert codes[:10] == [200] * 10 and codes[10] == 429
+
+
+def test_client_ip_behind_trusted_proxy(monkeypatch):
+    from starlette.requests import Request
+
+    from sayright_api import main
+
+    def req(xff: str | None) -> Request:
+        headers = [(b"x-forwarded-for", xff.encode())] if xff else []
+        return Request({"type": "http", "headers": headers, "client": ("10.0.0.1", 1234)})
+
+    assert main.client_ip(req("6.6.6.6")) == "10.0.0.1"  # default: header ignored
+    monkeypatch.setattr(main, "TRUSTED_PROXIES", 1)
+    assert main.client_ip(req("6.6.6.6, 203.0.113.7")) == "203.0.113.7"  # proxy-appended entry
+    assert main.client_ip(req(None)) == "10.0.0.1"
+
+
+def test_rate_limit_sweeps_idle_ips(monkeypatch):
+    from collections import defaultdict, deque
+
+    from sayright_api import main
+
+    monkeypatch.setattr(main, "_SWEEP_AT", 2)
+    hits = defaultdict(deque, {"a": deque([0.0]), "b": deque([0.0]), "c": deque()})
+    from starlette.requests import Request
+
+    main._rate_limit(Request({"type": "http", "headers": [], "client": ("d", 1)}), hits=hits)
+    assert set(hits) == {"d"}
