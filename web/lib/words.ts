@@ -76,3 +76,18 @@ export function byInitial(list: Word[]): [string, Word[]][] {
   }
   return [...groups.entries()];
 }
+
+const DEMONYM = /^(?:[A-Z][a-z]+(?:an|ian|ese|ish|ch|sh|i|ss)|Greek|Thai|Dutch|Swiss|French)$/;
+
+/**
+ * The Wikipedia short description as a mid-sentence phrase ("capital and largest city of
+ * Namibia"), keeping proper adjectives ("Italian textile company") and acronyms capitalised.
+ * Empty for unhelpful descriptions like "Name list".
+ */
+export function shortGloss(w: Word): string {
+  const d = w.description.trim();
+  if (!d || /^name list$/i.test(d)) return "";
+  const first = d.split(/[\s,(-]/)[0];
+  if (DEMONYM.test(first) || /^[A-Z]{2}/.test(first)) return d;
+  return d.charAt(0).toLowerCase() + d.slice(1);
+}

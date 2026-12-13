@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import SuggestForm from "@/components/SuggestForm";
+import { openGraph } from "@/lib/site";
 import { allWords, displayName } from "@/lib/words";
+
+const description =
+  "Can't find the name, brand or place you need? Tell us and we'll add how to pronounce it, with American and British versions.";
 
 export const metadata: Metadata = {
   title: "Suggest a word",
-  description:
-    "Can't find the name, brand or place you need? Tell us and we'll add how to pronounce it, with American and British versions.",
+  description,
   alternates: { canonical: "/suggest" },
+  openGraph: openGraph("Suggest a word", description, "/suggest"),
 };
 
 export default async function SuggestPage({ searchParams }: PageProps<"/suggest">) {

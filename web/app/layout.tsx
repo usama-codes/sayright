@@ -7,7 +7,7 @@ import { Anybody, Atkinson_Hyperlegible_Next, Gentium_Book_Plus } from "next/fon
 import SiteNav from "@/components/SiteNav";
 import { themeInitScript } from "@/components/ThemeSwitch";
 import { categories } from "@/lib/words";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const display = Anybody({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--f-display" });
@@ -20,9 +20,11 @@ export const metadata: Metadata = {
     default: `${SITE_NAME}: how to pronounce names, brands and places`,
     template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Hear how names, brands, places and medicines are pronounced, then record yourself and see which sounds you got wrong. Free, no sign-up.",
-  openGraph: { siteName: SITE_NAME, type: "website" },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // Canonical and og:url are set per page: inherited here they'd point every page at "/".
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
   // Google Search Console ownership check (HTML-tag method): set this env var on Vercel.
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }
