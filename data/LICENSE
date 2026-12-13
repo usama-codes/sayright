@@ -1,0 +1,10 @@
+The files in this directory derived from Wikipedia and Wiktionary
+(wiki_words.jsonl, wiki_cache/*.jsonl) are licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International licence:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Source: https://en.wikipedia.org and https://en.wiktionary.org. Each entry's
+"source" field links the article its pronunciation came from.
+
+seeds.csv and wiki_sources.json are part of SayRight and are MIT-licensed
+(see ../LICENSE).

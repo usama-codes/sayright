@@ -96,6 +96,7 @@ Delete `data/wiki_cache/<category>.jsonl` to re-fetch a category.
 | `SAYRIGHT_QUANTIZE` | `1` | int8 dynamic quantization (same accuracy, about 35% faster) |
 | `SAYRIGHT_THREADS` | `4` | torch CPU threads |
 | `SAYRIGHT_RATE_LIMIT` | `30` | score requests per minute per IP (in memory) |
+| `SAYRIGHT_TRUSTED_PROXIES` | `0` | reverse proxies in front of the API that append to `X-Forwarded-For`; keep `0` on Modal |
 | `SAYRIGHT_PRELOAD` | `1` | load the model at startup |
 
 ## Roadmap
@@ -108,3 +109,14 @@ Delete `data/wiki_cache/<category>.jsonl` to re-fetch a category.
 4. **Native-language feedback.** Ask for the user's first language and prioritise its known confusions (v/w, θ/t, ɪ/i…).
 5. **Retention.** Streaks and "practise your weak sounds" sessions, then a subscription for accent training and IELTS/TOEFL speaking.
 6. **Spin-off.** A "What's my accent?" quiz for backlinks.
+
+## License
+
+- **Code:** [MIT](LICENSE).
+- **Pronunciation data** (`data/wiki_words.jsonl`, `data/wiki_cache/`, and the entries built from them in
+  `web/data/words.json`): adapted from Wikipedia and Wiktionary under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). If you reuse it, credit Wikipedia/Wiktionary
+  and share your changes under the same licence. Each entry's `source` field links the original article.
+- **Recordings** are not stored in this repo. They are linked from Wikimedia Commons, under each file's own
+  licence (see its `audio.page` link).
+- **Font:** `web/assets/fonts/` holds Gentium Book Plus, under the [SIL Open Font License](web/assets/fonts/OFL.txt).
