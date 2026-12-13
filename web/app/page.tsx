@@ -1,10 +1,47 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import JsonLd from "@/components/JsonLd";
 import PracticeWidget from "@/components/PracticeWidget";
 import StressWord from "@/components/StressWord";
 import WordSearch from "@/components/WordSearch";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
 import { allWords, categories, displayName, getWord, wordsInCategory } from "@/lib/words";
 
 const DEMO = "worcestershire";
+const TITLE = `${SITE_NAME}: how to pronounce names, brands and places`;
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  alternates: { canonical: "/" },
+  openGraph: openGraph(TITLE, SITE_DESCRIPTION, "/"),
+};
+
+// WebSite (with a stable @id) is what Google reads for the site name shown in results.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      alternateName: ["Say Right", "SayRight pronunciation checker"],
+      description: SITE_DESCRIPTION,
+      inLanguage: "en",
+    },
+    {
+      "@type": "WebApplication",
+      name: `${SITE_NAME} pronunciation checker`,
+      url: `${SITE_URL}/`,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Any (web browser with a microphone)",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      description:
+        "Record yourself saying a word and get sound-by-sound feedback against American or British pronunciation.",
+    },
+  ],
+};
 
 export default function Home() {
   const demo = getWord(DEMO) ?? allWords()[0];
@@ -12,6 +49,7 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd data={jsonLd} />
       <section className="thesis" aria-labelledby="thesis-title">
         <h1 id="thesis-title">
           How do you say <b>{demo.word}</b>?
@@ -19,7 +57,9 @@ export default function Home() {
         <StressWord syllables={demo.us.syllables} />
         <p className="lede">
           The big part is the stressed syllable. Hear it, say it into your mic, and you&apos;ll see
-          which sounds you got right and which to fix.
+          which sounds you got right and which to fix. It&apos;s a free pronunciation checker for{" "}
+          {allWords().length.toLocaleString("en")} names, brands, places, foods and medical terms, in
+          American and British English.
         </p>
       </section>
 

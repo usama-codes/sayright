@@ -294,6 +294,8 @@ WIKT_ACCENT_RE = re.compile(r"\{\{(?:a|accent)\|([^{}]*)\}\}")
 
 
 def wiktionary_ipa(ipa: str) -> str:
+    # drop inline modifiers such as /ˈkʌɹi/<a:RP> or /.../<ref:...>; "<" never occurs in IPA
+    ipa = ipa.split("<", 1)[0]
     ipa = ipa.strip().strip("/[]")
     ipa = re.sub(r"\([^)]*\)", "", ipa)  # optional sounds
     for a, b in [("ʌɪ", "aɪ"), ("ɛː", "eə"), ("ɛə", "eə"), ("ɝ", "ɜː"), ("ɫ", "l"), ("t̬", "ɾ"), ("ɪ̈", "ᵻ"), ("r", "ɹ"), (".", ""),

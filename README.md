@@ -1,5 +1,7 @@
 # SayRight
 
+**Live: [sayright-app.vercel.app](https://sayright-app.vercel.app)**
+
 Free pronunciation checker: every word gets an SEO page (`/pronounce/<word>`) where you can
 **hear** it and **record yourself** for sound-by-sound AI feedback.
 

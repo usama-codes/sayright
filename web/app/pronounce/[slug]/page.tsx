@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import PracticeWidget from "@/components/PracticeWidget";
 import StressWord from "@/components/StressWord";
 import { hardSoundsIn } from "@/lib/sounds";
-import { SITE_URL } from "@/lib/site";
-import { allWords, categories, displayName, getWord, relatedWords } from "@/lib/words";
+import JsonLd from "@/components/JsonLd";
+import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
+import { allWords, categories, displayName, getWord, relatedWords, shortGloss } from "@/lib/words";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -29,12 +30,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const name = displayName(w);
   const say = spoken(w.us.syllables);
   const title = `How to pronounce ${name} (${say})`;
-  const description = `${w.word} is pronounced ${say}: /${w.us.ipa}/ in American English, /${w.uk.ipa}/ in British English.${w.audio ? " Hear a real recording," : " Hear it,"} then record yourself and see which sounds to fix.`;
+  const gloss = shortGloss(w);
+  const what = gloss ? ` (${gloss})` : "";
+  const description = `${w.word}${what} is pronounced ${say}: /${w.us.ipa}/ in American English, /${w.uk.ipa}/ in British English.${w.audio ? " Hear a real recording," : " Hear it,"} then record yourself and see which sounds to fix.`;
   return {
     title,
     description,
     alternates: { canonical: `/pronounce/${w.slug}` },
-    openGraph: { title, description, url: `/pronounce/${w.slug}` },
+    openGraph: openGraph(title, description, `/pronounce/${w.slug}`, "article"),
   };
 }
 
@@ -51,28 +54,59 @@ export default async function WordPage({ params }: Params) {
   const stressIdx = w.us.syllables.findIndex((s) => s.stressed);
   const about = w.note || w.description;
 
+  const url = `${SITE_URL}/pronounce/${w.slug}`;
+  const answer = `${w.word} is pronounced ${say}. IPA: /${w.us.ipa}/ (American), /${w.uk.ipa}/ (British).`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebPage",
+        "@id": url,
+        url,
+        name: `How to pronounce ${name}`,
+        inLanguage: "en",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        about: {
+          "@type": "DefinedTerm",
+          name: w.word,
+          ...(about ? { description: about } : {}),
+          ...(w.source ? { sameAs: w.source } : {}),
+          inDefinedTermSet: { "@type": "DefinedTermSet", name: `${SITE_NAME}: ${categories[w.category]}`, url: `${SITE_URL}/words/${w.category}` },
+        },
+        ...(w.audio
+          ? {
+              audio: {
+                "@type": "AudioObject",
+                name: `${w.word} pronunciation recording`,
+                contentUrl: w.audio.mp3,
+                encodingFormat: "audio/mpeg",
+                url: w.audio.page,
+                license: "https://commons.wikimedia.org/wiki/Commons:Licensing",
+              },
+            }
+          : {}),
+      },
+      // Google stopped showing FAQ rich results, but Bing and AI answer engines still read
+      // FAQPage as a clean question/answer pair, and Google ignores it harmlessly.
+      {
         "@type": "FAQPage",
+        "@id": `${url}#faq`,
         mainEntity: [
           {
             "@type": "Question",
             name: `How do you pronounce ${name}?`,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: `${w.word} is pronounced ${say}. IPA: /${w.us.ipa}/ (American), /${w.uk.ipa}/ (British).`,
-            },
+            acceptedAnswer: { "@type": "Answer", text: answer },
           },
         ],
       },
       {
         "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: categories[w.category], item: `${SITE_URL}/words/${w.category}` },
-          { "@type": "ListItem", position: 3, name },
+          { "@type": "ListItem", position: 3, name, item: url },
         ],
       },
     ],
@@ -80,10 +114,7 @@ export default async function WordPage({ params }: Params) {
 
   return (
     <article>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={jsonLd} />
 
       <header className="headword">
         <p className="crumbs">
