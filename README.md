@@ -73,7 +73,9 @@ Delete `data/wiki_cache/<category>.jsonl` to re-fetch a category.
 ## Deploy (current setup)
 
 - **Web:** Vercel project `sayright` at https://sayright-app.vercel.app (old sayright-iota.vercel.app 308-redirects here). Env vars: `NEXT_PUBLIC_API_URL`
-  and `NEXT_PUBLIC_SITE_URL`. Deploy with `cd web && npx vercel deploy --prod`.
+  and `NEXT_PUBLIC_SITE_URL`. The project's Root Directory is `web`, so pushes to `main` deploy to production and
+  pull requests get preview deployments. To deploy by hand, run `npx vercel deploy --prod` from the **repo root**
+  (running it inside `web/` would look for `web/web`).
 - **API:** Modal (free Starter credits, scales to zero) at
   https://usama-codes--sayright-api-api-web.us-east.modal.run. Deploy with:
   ```bash
