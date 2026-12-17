@@ -5,6 +5,7 @@ import PracticeWidget from "@/components/PracticeWidget";
 import StressWord from "@/components/StressWord";
 import { hardSoundsIn } from "@/lib/sounds";
 import JsonLd from "@/components/JsonLd";
+import { postsFeaturing } from "@/lib/blog";
 import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
 import { allWords, categories, displayName, getWord, relatedWords, shortGloss } from "@/lib/words";
 
@@ -50,6 +51,7 @@ export default async function WordPage({ params }: Params) {
   const say = spoken(w.us.syllables);
   const watch = hardSoundsIn(w.us.phonemes);
   const related = relatedWords(w);
+  const guides = postsFeaturing(w.slug);
   const sameUsUk = w.us.ipa === w.uk.ipa;
   const stressIdx = w.us.syllables.findIndex((s) => s.stressed);
   const about = w.note || w.description;
@@ -184,6 +186,19 @@ export default async function WordPage({ params }: Params) {
                   <b>The {s.name} sound</b>
                   {s.how}
                 </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {guides.length > 0 && (
+        <section className="section">
+          <h2>Read more</h2>
+          <ul className="guides">
+            {guides.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/blog/${g.slug}#${w.slug}`}>{g.title}</Link>
               </li>
             ))}
           </ul>
