@@ -940,3 +940,160 @@ main {
   height: 1px;
   overflow: hidden;
 }
+
+/* ── Blog / guides ──────────────────────────────────────────────────── */
+.post-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: var(--measure);
+}
+.post-list > li {
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+.post-list h2 {
+  font-family: var(--f-display), sans-serif;
+  font-variation-settings: "wdth" 90;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  margin: 0 0 6px;
+}
+.post-list h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.post-list h2 a:hover {
+  text-decoration: underline;
+}
+.post-list p {
+  margin: 0 0 6px;
+}
+.post-list .fine,
+.post .headword .fine {
+  color: var(--graphite);
+  font-size: 0.88rem;
+}
+.post .post-title {
+  font-weight: 800;
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  line-height: 1.15;
+  max-width: 28ch;
+}
+.prose {
+  max-width: var(--measure);
+}
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 14px;
+}
+.prose li {
+  margin-bottom: 6px;
+}
+.prose h3 {
+  font-size: 1.02rem;
+  margin: 18px 0 4px;
+}
+.say-resp {
+  color: var(--graphite);
+  font-size: 0.92em;
+}
+.toc {
+  max-width: var(--measure);
+  margin: 8px 0 36px;
+  padding: 14px 18px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.toc ol {
+  columns: 12rem;
+  column-gap: 24px;
+  margin: 8px 0 0;
+  padding-left: 1.4em;
+}
+.toc li {
+  break-inside: avoid;
+  padding: 2px 0;
+}
+.entry {
+  max-width: var(--measure);
+  padding: 22px 0 8px;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 16px;
+}
+.entry h2 {
+  font-family: var(--f-display), sans-serif;
+  font-variation-settings: "wdth" 90;
+  font-weight: 700;
+  font-size: 1.3rem;
+  margin: 0 0 8px;
+}
+.entry-n {
+  color: var(--graphite);
+  font-weight: 500;
+}
+.entry .readings {
+  margin: 10px 0 14px;
+}
+.entry-cta {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+}
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 0 14px;
+}
+.ipa-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+}
+.ipa-table th,
+.ipa-table td {
+  text-align: left;
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+}
+.ipa-table th {
+  font-family: var(--f-display), sans-serif;
+  font-size: 0.85rem;
+  color: var(--graphite);
+}
+.ipa-table td.ipa {
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+.post-cta {
+  max-width: var(--measure);
+  margin: 36px 0 40px;
+  padding: 20px 22px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--teal);
+  border-radius: var(--radius);
+}
+.post-cta h2 {
+  font-family: var(--f-display), sans-serif;
+  font-variation-settings: "wdth" 90;
+  font-size: 1.15rem;
+  margin: 0 0 8px;
+}
+.post-cta p {
+  margin: 0 0 14px;
+}
+.more-posts ul,
+.guides {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.more-posts li,
+.guides li {
+  padding: 3px 0;
+}
+.post-cta .btn {
+  text-decoration: none;
+}
