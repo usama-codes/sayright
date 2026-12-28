@@ -22,6 +22,7 @@ from sayright_api.phonemes import DEFAULT_INVENTORY, is_vowel, tokenize
 ROOT = Path(__file__).resolve().parents[2]
 SEEDS = ROOT / "data" / "seeds.csv"
 WIKI = ROOT / "data" / "wiki_words.jsonl"
+OVERRIDES = ROOT / "data" / "wiki_overrides.json"
 OUT = ROOT / "web" / "data" / "words.json"
 
 CATEGORIES = {
@@ -46,7 +47,7 @@ RESPELL = {
     "a": "a", "ɑ": "ah", "ɑː": "ah", "ɒ": "o", "ɔ": "aw", "ɔː": "aw", "o": "oh", "oː": "oh",
     "oʊ": "oh", "əʊ": "oh", "ʊ": "oo", "u": "oo", "uː": "oo", "ʌ": "uh", "ə": "uh", "ɐ": "uh",
     "ɚ": "er", "ɜ": "ur", "ɜː": "ur", "aɪ": "y", "aʊ": "ow", "ɔɪ": "oy", "ɪə": "eer",
-    "eə": "air", "ʊə": "oor", "aɪə": "ire", "aʊə": "our",
+    "ɑ̃": "ahn", "ɒ̃": "on", "eə": "air", "ʊə": "oor", "aɪə": "ire", "aʊə": "our",
 }
 
 
@@ -217,12 +218,45 @@ def curated_entries() -> list[dict]:
     return out
 
 
+def normalize_ipa(ipa: str, accent: str) -> str:
+    """Rewrite Wiktionary's narrower notation into the symbols RESPELL and the scorer know."""
+    ipa = ipa.split(",")[0]  # "ˈaɪəˌdaɪn, -dɪn" lists alternative endings
+    for a, b in [("\u0361", ""), ("\u032a", ""), ("ʰ", ""), ("ʈ", "t"), ("ɦ", "h"), ("ʉː", "uː"),
+                 ("aː", "ɑː"), ("ɑː\u0303", "ɑ\u0303"), ("ˈˈ", "ˈ")]:
+        ipa = ipa.replace(a, b)
+    # not after aɪ: "aɪəʊ" would tokenize as aɪə + ʊ
+    return re.sub("(?<!aɪ)oʊ", "əʊ", ipa) if accent == "uk" else ipa
+
+
+def apply_overrides(rows: list[dict], overrides: dict) -> list[dict]:
+    """Apply hand corrections (keyed by source URL) to harvested rows.
+
+    Kept apart from wiki_words.jsonl so a re-harvest cannot undo them. A key that
+    matches no row is an error: a typo would otherwise silently do nothing.
+    """
+    known = {r.get("source") for r in rows}
+    for section, items in overrides.items():
+        if missing := set(items) - known:
+            raise ValueError(f"wiki_overrides.json {section}: no such source {sorted(missing)}")
+    out = []
+    for r in rows:
+        source = r.get("source")
+        if source in overrides["exclude"]:
+            continue
+        r = {**r, "category": overrides["category"].get(source, r["category"])}
+        for accent in ("us", "uk"):
+            fixed = overrides["ipa"].get(source, {}).get(accent)
+            r[f"ipa_{accent}"] = fixed or normalize_ipa(r[f"ipa_{accent}"], accent)
+        out.append(r)
+    return out
+
+
 def wiki_entries() -> list[dict]:
     if not WIKI.exists():
         return []
+    rows = [json.loads(line) for line in WIKI.open(encoding="utf-8")]
     out = []
-    for line in WIKI.open(encoding="utf-8"):
-        r = json.loads(line)
+    for r in apply_overrides(rows, json.loads(OVERRIDES.read_text(encoding="utf-8"))):
         try:
             out.append(make_entry(
                 word=r["word"], qualifier=r.get("qualifier", ""), category=r["category"],
