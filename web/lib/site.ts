@@ -11,3 +11,8 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 export function openGraph(title: string, description: string, url: string, type: "website" | "article" = "website") {
   return { title, description, url, type, siteName: SITE_NAME, locale: "en_US" };
 }
+
+/** The first candidate within `max` characters, or the last one. For titles and descriptions. */
+export function fitting(max: number, ...candidates: string[]): string {
+  return candidates.find((c) => c.length <= max) ?? candidates[candidates.length - 1];
+}

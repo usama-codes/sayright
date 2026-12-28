@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import StressWord from "@/components/StressWord";
 import { allPosts, formatDate, getPost, readingMinutes } from "@/lib/blog";
-import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
+import { SITE_NAME, SITE_URL, fitting, openGraph } from "@/lib/site";
 import { categories, getWord } from "@/lib/words";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = getPost(slug);
   if (!p) return {};
   return {
-    title: p.title,
+    // Long headlines go without the site name so search results show them whole.
+    title: { absolute: fitting(60, `${p.title} | ${SITE_NAME}`, p.title) },
     description: p.description,
     alternates: { canonical: `/blog/${p.slug}` },
     openGraph: {
