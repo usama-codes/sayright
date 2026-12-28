@@ -26,8 +26,9 @@ export const metadata: Metadata = {
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
   // Google Search Console ownership check (HTML-tag method): set this env var on Vercel.
+  // Each Google account has its own code; separate several with commas.
   verification: process.env.GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION.split(",").map((code) => code.trim()) }
     : undefined,
 };
 
