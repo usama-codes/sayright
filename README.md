@@ -72,6 +72,9 @@ uv run python scripts/build_words.py         # -> web/data/words.json
 
 Delete `data/wiki_cache/<category>.jsonl` to re-fetch a category.
 
+Fix a wrong harvested entry in `data/wiki_overrides.json` (exclude it, move its category or correct its IPA), then
+re-run `build_words.py`. Don't edit `wiki_words.jsonl` or `words.json`: both are regenerated.
+
 ## Deploy (current setup)
 
 - **Web:** Vercel project `sayright` at https://sayright-app.vercel.app (old sayright-iota.vercel.app 308-redirects here). Env vars: `NEXT_PUBLIC_API_URL`
@@ -90,6 +93,11 @@ Delete `data/wiki_cache/<category>.jsonl` to re-fetch a category.
 - **Hugging Face Spaces** (Docker) now needs a PRO subscription. `api/Dockerfile` and the Space README
   front-matter are ready for it. The same image also runs on Fly.io and Railway.
 - Submit `/sitemap.xml` in Google Search Console.
+  It lists only the word pages in `web/data/sitemap-words.json` (mostly small UK towns). The other word pages stay live and
+  linked; add their slugs as Google indexes the current ones.
+- **Changing the domain:** add it to the Vercel project, set `NEXT_PUBLIC_SITE_URL` and redeploy, and redeploy the API
+  with the new origin in `SAYRIGHT_CORS` (comma-separated), or the recording check stops working. Then 308-redirect the old domain to the
+  new one and use Change of Address, or add the new property, in Search Console.
 
 ## Env vars (API)
 
