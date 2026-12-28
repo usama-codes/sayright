@@ -6,7 +6,7 @@ import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
 
 const TITLE = "Pronunciation guides and articles";
 const DESCRIPTION =
-  "Guides to the names, brands, places, foods and medicines people mispronounce most, with American and British IPA and a free tool to check your own pronunciation.";
+  "Guides to the names, brands, places, foods and medicines people mispronounce most, with American and British IPA and a free tool to check your own.";
 
 export const metadata: Metadata = {
   title: TITLE,

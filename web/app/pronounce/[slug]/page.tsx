@@ -6,7 +6,7 @@ import StressWord from "@/components/StressWord";
 import { hardSoundsIn } from "@/lib/sounds";
 import JsonLd from "@/components/JsonLd";
 import { postsFeaturing } from "@/lib/blog";
-import { SITE_NAME, SITE_URL, openGraph } from "@/lib/site";
+import { SITE_NAME, SITE_URL, fitting, openGraph } from "@/lib/site";
 import { allWords, categories, displayName, getWord, relatedWords, shortGloss } from "@/lib/words";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -30,15 +30,30 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!w) return {};
   const name = displayName(w);
   const say = spoken(w.us.syllables);
-  const title = `How to pronounce ${name} (${say})`;
+  // Search results cut titles near 60 characters and descriptions near 160, so take the
+  // fullest wording that fits: drop the site name, then the respelling, then the gloss.
+  const heading = `How to pronounce ${name}`;
+  const full = `${heading} (${say})`;
+  const title = fitting(60, `${full} | ${SITE_NAME}`, full, `${heading} | ${SITE_NAME}`, heading);
   const gloss = shortGloss(w);
-  const what = gloss ? ` (${gloss})` : "";
-  const description = `${w.word}${what} is pronounced ${say}: /${w.us.ipa}/ in American English, /${w.uk.ipa}/ in British English.${w.audio ? " Hear a real recording," : " Hear it,"} then record yourself and see which sounds to fix.`;
+  const accents =
+    w.us.ipa === w.uk.ipa ? `/${w.us.ipa}/ in American and British English` : `/${w.us.ipa}/ (American), /${w.uk.ipa}/ (British)`;
+  const is = `is pronounced ${say}`;
+  const listen = w.audio ? "Hear a real recording" : "Hear it";
+  const cta = `${listen}, then record yourself and see which sounds to fix.`;
+  const description = fitting(
+    160,
+    ...(gloss ? [`${w.word} (${gloss}) ${is}: ${accents}. ${cta}`] : []),
+    `${name} ${is}: ${accents}. ${cta}`,
+    `${name} ${is}: ${accents}. ${listen}, then practise it.`,
+    `${name} ${is}. ${cta}`,
+    `${name} ${is}. ${listen}, then practise it.`,
+  );
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `/pronounce/${w.slug}` },
-    openGraph: openGraph(title, description, `/pronounce/${w.slug}`, "article"),
+    openGraph: openGraph(full, description, `/pronounce/${w.slug}`, "article"),
   };
 }
 
