@@ -79,7 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           strategy="afterInteractive"
         />
         <Script
-          src="https://usetidemark.vercel.app/script.js"
+          src="https://askmytraffic.vercel.app/script.js"
           data-website-id="42c36ba4-8c5a-4eea-9c96-f0a383dc53b3"
           data-domains="sayright-app.vercel.app"
           strategy="afterInteractive"
