@@ -50,7 +50,7 @@ def test_rate_limit_ignores_spoofed_forwarded_for(tmp_path, monkeypatch):
 def test_client_ip_behind_trusted_proxy(monkeypatch):
     from starlette.requests import Request
 
-    from sayright_api import main
+    import sayright_api.main as main
 
     def req(xff: str | None) -> Request:
         headers = [(b"x-forwarded-for", xff.encode())] if xff else []
@@ -65,10 +65,12 @@ def test_client_ip_behind_trusted_proxy(monkeypatch):
 def test_rate_limit_sweeps_idle_ips(monkeypatch):
     from collections import defaultdict, deque
 
-    from sayright_api import main
+    import sayright_api.main as main
 
     monkeypatch.setattr(main, "_SWEEP_AT", 2)
-    hits = defaultdict(deque, {"a": deque([0.0]), "b": deque([0.0]), "c": deque()})
+    # The clock starts at boot, so 0.0 is still recent on a machine that has just started.
+    old = float("-inf")
+    hits = defaultdict(deque, {"a": deque([old]), "b": deque([old]), "c": deque()})
     from starlette.requests import Request
 
     main._rate_limit(Request({"type": "http", "headers": [], "client": ("d", 1)}), hits=hits)
