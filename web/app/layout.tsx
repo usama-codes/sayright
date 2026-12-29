@@ -78,6 +78,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           data-key="M51QBJIr8Te5VS9KLtQGCQ"
           strategy="afterInteractive"
         />
+        <Script
+          src="https://usetidemark.vercel.app/script.js"
+          data-website-id="42c36ba4-8c5a-4eea-9c96-f0a383dc53b3"
+          data-domains="sayright-app.vercel.app"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
