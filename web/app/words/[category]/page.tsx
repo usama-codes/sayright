@@ -84,6 +84,9 @@ export default async function CategoryPage({ params }: Params) {
               </li>
             ))}
           </ul>
+          <p>
+            Think you know them? <Link href="/quiz/british-place-names">Take the British place names quiz</Link>.
+          </p>
         </section>
       )}
 

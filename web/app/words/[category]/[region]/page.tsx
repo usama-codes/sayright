@@ -108,6 +108,9 @@ export default async function RegionPage({ params }: Params) {
           Respellings show British pronunciation, with the stressed syllable in capitals. Open a place to
           hear it and check your own.
         </p>
+        <p>
+          <Link href="/quiz/british-place-names">Test yourself with the British place names quiz</Link>
+        </p>
       </section>
 
       {patterns.length > 0 && (

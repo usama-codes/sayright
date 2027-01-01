@@ -89,6 +89,9 @@ export default function SiteNav({ topics }: { topics: Topic[] }) {
             Home
           </Link>
           {links}
+          <Link href="/quiz/british-place-names" aria-current={pathname === "/quiz/british-place-names" ? "page" : undefined} onClick={() => setOpen(false)}>
+            Place names quiz
+          </Link>
           <Link href="/blog" aria-current={pathname.startsWith("/blog") ? "page" : undefined} onClick={() => setOpen(false)}>
             Guides
           </Link>

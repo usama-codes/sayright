@@ -1098,3 +1098,60 @@ main {
 .post-cta .btn {
   text-decoration: none;
 }
+
+/* ── Quiz ───────────────────────────────────────────────────────────── */
+.quiz h2 {
+  font-family: var(--f-display), sans-serif;
+  font-variation-settings: "wdth" 90;
+  font-weight: 700;
+  font-size: 1.5rem;
+  margin: 4px 0;
+}
+.quiz h2:focus {
+  outline: none;
+}
+.quiz-options {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  max-width: 28rem;
+}
+.quiz-option {
+  justify-content: space-between;
+  text-align: left;
+}
+.quiz-option[aria-disabled="true"] {
+  cursor: default;
+}
+.quiz-option.good {
+  color: var(--good);
+  background: var(--good-bg);
+  border-color: var(--good);
+}
+.quiz-option.poor {
+  color: var(--poor);
+  background: var(--poor-bg);
+  border-color: var(--poor);
+}
+.quiz-tag {
+  font-size: 0.8rem;
+}
+.quiz-review {
+  margin: 16px 0;
+  padding-left: 1.6em;
+}
+.quiz-review li {
+  padding: 3px 0;
+}
+.quiz-mark {
+  display: inline-block;
+  min-width: 3.4em;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.quiz-mark.good {
+  color: var(--good);
+}
+.quiz-mark.poor {
+  color: var(--poor);
+}
