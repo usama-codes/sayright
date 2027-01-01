@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!p) return {};
   return {
     // Long headlines go without the site name so search results show them whole.
-    title: { absolute: fitting(60, `${p.title} | ${SITE_NAME}`, p.title) },
+    title: { absolute: p.metaTitle ?? fitting(60, `${p.title} | ${SITE_NAME}`, p.title) },
     description: p.description,
     alternates: { canonical: `/blog/${p.slug}` },
     openGraph: {

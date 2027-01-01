@@ -96,6 +96,8 @@
     "https://en.wikipedia.org/wiki/Aspirin": {"us": "ˈæspɹɪn", "uk": "ˈæspɹɪn"},
     "https://en.wikipedia.org/wiki/Empagliflozin": {"us": "ˌɛmpəɡlɪˈfloʊzɪn", "uk": "ˌɛmpəɡlɪˈfləʊzɪn"},
     "https://en.wikipedia.org/wiki/Vincristine": {"us": "vɪnˈkɹɪstiːn", "uk": "vɪnˈkɹɪstiːn"},
+    "https://en.wikipedia.org/wiki/Cirencester": {"us": "ˈsaɪɹənˌsɛstɚ", "uk": "ˈsaɪɹənˌsɛstə"},
+    "https://en.wikipedia.org/wiki/Macclesfield": {"us": "ˈmækəlzfiːld", "uk": "ˈmækəlzfiːld"},
     "https://en.wiktionary.org/wiki/acetic_acid": {"us": "əˌsiːtɪk ˈæsɪd", "uk": "əˌsiːtɪk ˈæsɪd"},
     "https://en.wiktionary.org/wiki/carbetocin": {"us": "ˌkɑːɹbəˈtoʊsɪn", "uk": "ˌkɑːbəˈtəʊsɪn"},
     "https://en.wiktionary.org/wiki/aciclovir": {"us": "eɪˈsaɪkləˌvɪɹ"},
@@ -106,5 +108,20 @@
     "https://en.wiktionary.org/wiki/levonorgestrel": {"us": "ˌliːvoʊnɔːɹˈdʒɛstɹəl", "uk": "ˌliːvəʊnɔːˈdʒɛstɹəl"},
     "https://en.wiktionary.org/wiki/mercaptopurine": {"us": "mɚˌkæptəˈpjʊɹiːn", "uk": "məˌkæptəˈpjʊəɹiːn"},
     "https://en.wiktionary.org/wiki/phenobarbital": {"us": "ˌfiːnoʊˈbɑːɹbɪtəl"}
+  },
+  "hint": {
+    "https://en.wikipedia.org/wiki/Slough": "rhymes with cow",
+    "https://en.wikipedia.org/wiki/Louth%2C_Lincolnshire": "rhymes with mouth",
+    "https://en.wikipedia.org/wiki/Cowes": "sounds like cows",
+    "https://en.wikipedia.org/wiki/Calne": "rhymes with barn",
+    "https://en.wikipedia.org/wiki/Frome": "rhymes with room",
+    "https://en.wikipedia.org/wiki/Fowey": "rhymes with boy",
+    "https://en.wikipedia.org/wiki/Looe": "sounds like loo",
+    "https://en.wikipedia.org/wiki/Brough%2C_East_Riding_of_Yorkshire": "rhymes with rough",
+    "https://en.wikipedia.org/wiki/Brewood": "rhymes with food",
+    "https://en.wikipedia.org/wiki/Crewe": "sounds like crew",
+    "https://en.wikipedia.org/wiki/Thame": "sounds like tame",
+    "https://en.wikipedia.org/wiki/Hythe%2C_Kent": "rhymes with scythe",
+    "https://en.wikipedia.org/wiki/Blyth%2C_Northumberland": "rhymes with scythe"
   }
 }

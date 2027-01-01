@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { OG_SIZE, OG_TYPE, ogCard } from "@/lib/og";
-import { categories, getWord } from "@/lib/words";
+import { categories, getWord, mainAccent, mainReading } from "@/lib/words";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
@@ -19,7 +19,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return ogCard({
     kicker: `How to pronounce · ${categories[w.category]}`,
     title: w.word,
-    syllables: w.us.syllables,
-    line: w.us.ipa === w.uk.ipa ? `/${w.us.ipa}/` : `US /${w.us.ipa}/\u2003UK /${w.uk.ipa}/`,
+    syllables: mainReading(w).syllables,
+    line: w.us.ipa === w.uk.ipa ? `/${w.us.ipa}/` : mainAccent(w) === "uk" ? `UK /${w.uk.ipa}/\u2003US /${w.us.ipa}/` : `US /${w.us.ipa}/\u2003UK /${w.uk.ipa}/`,
   });
 }

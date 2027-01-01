@@ -16,6 +16,8 @@ export type Post = {
   slug: string;
   /** The <title> and h1. Written for the search query it targets. */
   title: string;
+  /** A shorter <title> for search results, when `title` is over 60 characters. */
+  metaTitle?: string;
   /** Meta description: 140–160 chars, answers the query. */
   description: string;
   /** ISO date. */

@@ -5,6 +5,7 @@ import type { Post } from "@/lib/blog";
 const post: Post = {
   slug: "how-to-pronounce-irish-names",
   title: "How to pronounce Irish names: Saoirse, Niamh, Siobhán and more",
+  metaTitle: "How to pronounce Irish names: Saoirse, Niamh and Siobhán",
   description:
     "Saoirse, Niamh, Siobhán, Aoife, Oisín, Sinéad: how to pronounce popular Irish names, and the spelling rules of Irish that make them make sense.",
   published: "2026-12-18",

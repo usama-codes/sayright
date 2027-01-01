@@ -4,6 +4,7 @@ import type { Post } from "@/lib/blog";
 const post: Post = {
   slug: "how-to-pronounce-celebrity-names",
   title: "How to pronounce celebrity names: Timothée, Joaquin, Giannis and more",
+  metaTitle: "How to pronounce celebrity names: Timothée, Joaquin & more",
   description:
     "Timothée Chalamet, Joaquin Phoenix, Ralph Fiennes, Giannis Antetokounmpo, Luka Dončić: how to pronounce the famous names people most often get wrong.",
   published: "2026-12-18",

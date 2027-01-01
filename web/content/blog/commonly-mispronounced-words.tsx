@@ -5,6 +5,7 @@ import type { Post } from "@/lib/blog";
 const post: Post = {
   slug: "commonly-mispronounced-english-words",
   title: "17 commonly mispronounced English words (and how to say them)",
+  metaTitle: "17 commonly mispronounced English words and how to say them",
   description:
     "Colonel, epitome, hyperbole, segue, mischievous: the everyday English words people most often get wrong, with stress, IPA and why they sound that way.",
   published: "2026-12-18",

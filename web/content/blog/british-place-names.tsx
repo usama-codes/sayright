@@ -5,6 +5,7 @@ import type { Post } from "@/lib/blog";
 const post: Post = {
   slug: "how-to-pronounce-british-place-names",
   title: "How to pronounce British place names: 19 towns that trip everyone up",
+  metaTitle: "How to pronounce British place names: 19 tricky towns",
   description:
     "Worcestershire, Leicester, Loughborough, Keighley: how to say the British place names visitors get wrong, plus the spelling rules that explain them.",
   published: "2026-12-18",
@@ -255,7 +256,10 @@ const post: Post = {
           Reading a respelling is one thing; saying it is another. Each name above links to a page where
           you can hear it and record yourself, and{" "}
           <Link href="/">SayRight</Link> will show you which individual sounds matched and which
-          didn&apos;t. There are hundreds more in the <Link href="/words/places">places A–Z</Link>.
+          didn&apos;t. There are hundreds more in the <Link href="/words/places">places A–Z</Link>, including
+          area guides to <Link href="/words/places/yorkshire">Yorkshire</Link>,{" "}
+          <Link href="/words/places/devon">Devon</Link>, <Link href="/words/places/norfolk">Norfolk</Link>{" "}
+          and <Link href="/words/places/london">London</Link>.
         </p>
       ),
     },

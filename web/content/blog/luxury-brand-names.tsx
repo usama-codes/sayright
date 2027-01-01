@@ -5,6 +5,7 @@ import type { Post } from "@/lib/blog";
 const post: Post = {
   slug: "how-to-pronounce-luxury-brand-names",
   title: "How to pronounce luxury brand names: Hermès, Givenchy, Moët and more",
+  metaTitle: "How to pronounce luxury brands: Hermès, Givenchy, Moët",
   description:
     "Hermès, Givenchy, Moët, Louboutin, Loewe, Porsche: how to pronounce the fashion, watch and champagne brands people most often get wrong.",
   published: "2026-12-18",

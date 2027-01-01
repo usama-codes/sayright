@@ -27,6 +27,11 @@ export type Word = {
   us: Pronunciation;
   uk: Pronunciation;
   related: string[];
+  /** A plain comparison for short names whose respelling is easy to misread: "rhymes with cow". */
+  hint: string;
+  /** County (or nation) and region page slug, for UK places only. */
+  county: string | null;
+  region: string | null;
 };
 
 const words = data.words as Word[];
@@ -48,6 +53,15 @@ export function wordsInCategory(category: string): Word[] {
 
 export function relatedWords(word: Word): Word[] {
   return word.related.map((s) => bySlug.get(s)).filter((w): w is Word => Boolean(w));
+}
+
+/** The accent a page leads with: British for UK places, American for everything else. */
+export function mainAccent(w: Word): Accent {
+  return w.region ? "uk" : "us";
+}
+
+export function mainReading(w: Word): Pronunciation {
+  return w[mainAccent(w)];
 }
 
 export function findWord(query: string): Word | undefined {
