@@ -14,6 +14,7 @@ import json
 import re
 import sys
 import unicodedata
+from collections import Counter
 from pathlib import Path
 
 from sayright_api.g2p import to_ipa
@@ -49,6 +50,94 @@ RESPELL = {
     "ɚ": "er", "ɜ": "ur", "ɜː": "ur", "aɪ": "y", "aʊ": "ow", "ɔɪ": "oy", "ɪə": "eer",
     "ɑ̃": "ahn", "ɒ̃": "on", "eə": "air", "ʊə": "oor", "aɪə": "ire", "aʊə": "our",
 }
+
+
+# A stressed syllable can't end in one of these, so it takes the next consonant with it:
+# BIS-ter, not BI-ster (which reads as "bye").
+SHORT_VOWELS = {"ɪ", "ɛ", "æ", "a", "ɒ", "ʌ", "ʊ"}
+DOUBLE_R = SHORT_VOWELS - {"ʌ", "ʊ"}  # BERR-ee and JARR-oh, but DUHR-uhm
+# Respellings that are English words with a different sound.
+MISREAD = {"slow": "slau"}
+# British centring diphthongs, which the scorer's inventory splits in two. Their respelling ends in r.
+CENTRING = {("e", "ə"): "eə", ("ɪ", "ə"): "ɪə", ("ʊ", "ə"): "ʊə"}
+
+# Region pages (/words/places/<slug>): name and the counties each covers. Small counties are
+# grouped so that every page has enough places to be useful.
+REGIONS = {
+    "bedfordshire-cambridgeshire": ("Bedfordshire and Cambridgeshire", ["Bedfordshire", "Cambridgeshire"]),
+    "cheshire-merseyside": ("Cheshire and Merseyside", ["Cheshire", "Merseyside"]),
+    "cornwall": ("Cornwall", ["Cornwall"]),
+    "devon": ("Devon", ["Devon"]),
+    "dorset": ("Dorset", ["Dorset"]),
+    "east-midlands": ("East Midlands", ["Derbyshire", "Leicestershire", "Northamptonshire", "Nottinghamshire"]),
+    "essex": ("Essex", ["Essex"]),
+    "gloucestershire-wiltshire": ("Gloucestershire and Wiltshire", ["Gloucestershire", "Wiltshire", "Bristol"]),
+    "greater-manchester": ("Greater Manchester", ["Greater Manchester"]),
+    "hampshire": ("Hampshire and Isle of Wight", ["Hampshire", "Isle of Wight"]),
+    "hertfordshire": ("Hertfordshire", ["Hertfordshire"]),
+    "kent": ("Kent", ["Kent"]),
+    "lancashire-cumbria": ("Lancashire and Cumbria", ["Lancashire", "Cumbria"]),
+    "lincolnshire": ("Lincolnshire", ["Lincolnshire"]),
+    "london": ("London", ["London"]),
+    "norfolk": ("Norfolk", ["Norfolk"]),
+    "north-east-england": ("North East England", ["County Durham", "Northumberland", "Tyne and Wear"]),
+    "scotland-wales-northern-ireland": (
+        "Scotland, Wales and Northern Ireland", ["Scotland", "Wales", "Northern Ireland"]),
+    "shropshire": ("Shropshire", ["Shropshire"]),
+    "somerset": ("Somerset", ["Somerset"]),
+    "staffordshire": ("Staffordshire", ["Staffordshire"]),
+    "suffolk": ("Suffolk", ["Suffolk"]),
+    "surrey": ("Surrey", ["Surrey"]),
+    "sussex": ("Sussex", ["Sussex"]),
+    "thames-valley": ("Thames Valley", ["Berkshire", "Buckinghamshire", "Oxfordshire"]),
+    "west-midlands": ("West Midlands", ["Herefordshire", "Warwickshire", "West Midlands", "Worcestershire"]),
+    "yorkshire": ("Yorkshire", ["Yorkshire"]),
+}
+REGION_OF = {county: slug for slug, (_, counties) in REGIONS.items() for county in counties}
+# UK places whose description doesn't name their county.
+COUNTY_OF_SLUG = {
+    "bristol": "Bristol", "edinburgh": "Scotland", "essex": "Essex", "gloucester": "Gloucestershire",
+    "hampshire": "Hampshire", "isleworth": "London", "leicester": "Leicestershire", "london": "London",
+    "marlborough-wiltshire": "Wiltshire", "new-malden": "London", "thames": "London",
+    "wallsend": "Tyne and Wear", "wimbledon-london": "London", "worcestershire": "Worcestershire",
+}
+UK_PLACE = re.compile(r"\b(England|UK|United Kingdom|Scotland|Northern Ireland|(?<!New South )Wales)\b")
+RELATED = 6
+
+
+def uk_county(entry: dict) -> str | None:
+    """The county (or nation) a UK place is in; None for anywhere else."""
+    if entry["category"] != "places":
+        return None
+    if county := COUNTY_OF_SLUG.get(entry["slug"]):
+        return county
+    description = entry["description"]
+    if not UK_PLACE.search(description):
+        return None
+    for county in REGION_OF:
+        if re.search(rf"(?<!New South )\b{county}\b", description):
+            return county
+    raise ValueError(f"no county for UK place {entry['slug']!r} ({description}): add it to COUNTY_OF_SLUG")
+
+
+def add_related(entries: list[dict]) -> None:
+    """Set e["related"]: the next few places in the same county, then the same region.
+
+    Everything outside the UK gets its alphabetical neighbours. Going round each group in a
+    circle gives every page in it the same number of incoming links.
+    """
+    groups: dict[tuple, list[dict]] = {}
+    for e in sorted(entries, key=lambda e: e["word"].lower()):
+        groups.setdefault((e["category"], e["region"]), []).append(e)
+    for items in groups.values():
+        for i, e in enumerate(items):
+            others = items[i + 1 :] + items[:i]
+            if e["region"]:
+                others.sort(key=lambda o: o["county"] != e["county"])  # stable: keeps the circle
+                picked = others[:RELATED]
+            else:
+                picked = items[max(0, i - 3) : i] + items[i + 1 : i + 4]
+            e["related"] = [o["slug"] for o in picked]
 
 
 def ipa_from_say_as(say_as: str, accent: str) -> str:
@@ -116,7 +205,7 @@ def stressed_tokens(ipa: str) -> list[list[tuple[str, int]]]:
 
 
 def syllabify(word: list[tuple[str, int]]) -> list[tuple[list[str], int]]:
-    vowels = [i for i, (p, _) in enumerate(word) if is_vowel(p)]
+    vowels = [i for i, (p, _) in enumerate(word) if is_vowel(p) or p in CENTRING.values()]
     if not vowels:
         return [([p for p, _ in word], 0)]
     cuts = [0]
@@ -132,6 +221,12 @@ def syllabify(word: list[tuple[str, int]]) -> list[tuple[list[str], int]]:
                 if size <= k and "".join(cluster[-size:]) in ONSETS:
                     onset = size
                     break
+        vowel, stress = word[a]
+        if onset == k and k:
+            first = cluster[0]
+            closes = vowel in SHORT_VOWELS and stress and first not in ("h", "j", "w")
+            if first == "ŋ" or closes or (vowel in CENTRING.values() and first == "ɹ"):
+                onset -= 1
         cuts.append(b - onset)
     cuts.append(len(word))
     sylls = []
@@ -142,29 +237,51 @@ def syllabify(word: list[tuple[str, int]]) -> list[tuple[list[str], int]]:
     return sylls
 
 
-def respell_syllable(phones: list[str], stressed: bool) -> str:
+def respell_syllable(phones: list[str], stressed: bool, accent: str, before_vowel: bool = False) -> str:
+    """Spell one syllable. `before_vowel`: the next syllable of the word starts with a vowel."""
     out = ""
     for i, p in enumerate(phones):
-        nxt = phones[i + 1] if i + 1 < len(phones) else None
+        prev = phones[i - 1] if i else None
+        rest = phones[i + 1 :]
         r = RESPELL.get(p, p)
         if p == "aɪ" and i == 0:
             r = "eye"
-        elif p in ("ɛ", "e") and nxt in ("ɹ", "r"):
+        elif p in ("ɛ", "e") and rest[:1] in (["ɹ"], ["r"]) and (accent == "us" or not before_vowel):
             r = "ai"  # 'air'
+        elif p == "ɹ" and prev in CENTRING.values():
+            r = ""  # 'eer', 'air' and 'oor' already end in r
+        elif p == "aʊ" and rest[:1] in (["θ"], ["ð"]):
+            r = "ou"  # 'louth', not 'lowth'
+        elif p == "ɹ" and before_vowel and not rest and prev in DOUBLE_R and not (accent == "us" and prev == "ɛ"):
+            r = "rr"  # BERR-ee, JARR-oh: one r would read as "ber", "jar"
         out += r
+    if len(phones) > 1 and phones[-2] == "aɪ" and len(phones) > 2 and phones[-1] not in ("ɹ", "r"):
+        out += "e"  # 'hythe', 'lyme': "hyth" reads with a short i
+    out = MISREAD.get(out, out)
     return out.upper() if stressed else out
 
 
-def describe(ipa: str) -> dict:
+def merge_centring(word: list[tuple[str, int]]) -> list[tuple[str, int]]:
+    out: list[tuple[str, int]] = []
+    for p, stress in word:
+        if out and not stress and (pair := CENTRING.get((out[-1][0], p))):
+            out[-1] = (pair, out[-1][1])
+        else:
+            out.append((p, stress))
+    return out
+
+
+def describe(ipa: str, accent: str) -> dict:
     words = stressed_tokens(ipa)
     syllables, respelled = [], []
     for w in words:
-        sylls = syllabify(w)
+        sylls = syllabify(merge_centring(w))
         has_primary = any(st == 1 for _, st in sylls)
         parts = []
-        for phones, st in sylls:
+        for i, (phones, st) in enumerate(sylls):
             stressed = st == 1 or (not has_primary and st == 2)
-            text = respell_syllable(phones, stressed and len(sylls) > 1)
+            before_vowel = i + 1 < len(sylls) and is_vowel(sylls[i + 1][0][0])
+            text = respell_syllable(phones, stressed and len(sylls) > 1, accent, before_vowel)
             syllables.append({"phonemes": phones, "stressed": stressed and len(sylls) > 1,
                               "respell": text.lower(), "wordEnd": False})
             parts.append(text)
@@ -180,7 +297,7 @@ def describe(ipa: str) -> dict:
 
 
 def make_entry(*, word, qualifier, category, say_as, note, us, uk, description="", source=None,
-               audio=None, curated=False) -> dict:
+               audio=None, curated=False, hint="") -> dict:
     slug = slugify(f"{word} {qualifier}" if qualifier else word)
     return {
         "slug": slug,
@@ -193,8 +310,9 @@ def make_entry(*, word, qualifier, category, say_as, note, us, uk, description="
         "source": source,
         "audio": audio,
         "curated": curated,
-        "us": describe(us),
-        "uk": describe(uk),
+        "hint": hint,
+        "us": describe(us, "us"),
+        "uk": describe(uk, "uk"),
     }
 
 
@@ -247,6 +365,8 @@ def apply_overrides(rows: list[dict], overrides: dict) -> list[dict]:
         for accent in ("us", "uk"):
             fixed = overrides["ipa"].get(source, {}).get(accent)
             r[f"ipa_{accent}"] = fixed or normalize_ipa(r[f"ipa_{accent}"], accent)
+        if hint := overrides.get("hint", {}).get(source):
+            r["hint"] = hint
         out.append(r)
     return out
 
@@ -262,6 +382,7 @@ def wiki_entries() -> list[dict]:
                 word=r["word"], qualifier=r.get("qualifier", ""), category=r["category"],
                 say_as=r["word"], note="", us=r["ipa_us"], uk=r["ipa_uk"],
                 description=r.get("description", ""), source=r.get("source"), audio=r.get("audio"),
+                hint=r.get("hint", ""),
             ))
         except Exception as e:  # malformed IPA etc.
             print(f"skip {r.get('word')}: {e}", file=sys.stderr)
@@ -278,25 +399,21 @@ def main() -> int:
         if e["slug"] in seen or not e["slug"] or not e["us"]["phonemes"]:
             continue
         seen.add(e["slug"])
+        e["county"] = uk_county(e)
+        e["region"] = REGION_OF[e["county"]] if e["county"] else None
         entries.append(e)
 
-    # related words: alphabetical neighbours within a category (stable internal links)
-    by_cat: dict[str, list[dict]] = {}
-    for e in sorted(entries, key=lambda e: e["word"].lower()):
-        by_cat.setdefault(e["category"], []).append(e)
-    for items in by_cat.values():
-        for i, e in enumerate(items):
-            window = items[max(0, i - 3) : i] + items[i + 1 : i + 4]
-            e["related"] = [o["slug"] for o in window]
+    add_related(entries)
+    regions = {slug: name for slug, (name, _) in REGIONS.items()}
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(
-        json.dumps({"categories": CATEGORIES, "words": entries}, ensure_ascii=False,
+        json.dumps({"categories": CATEGORIES, "regions": regions, "words": entries}, ensure_ascii=False,
                    separators=(",", ":")),
         encoding="utf-8",
     )
-    counts = {c: len(v) for c, v in by_cat.items()}
-    print(f"wrote {len(entries)} words -> {OUT}  {counts}")
+    counts = Counter(e["category"] for e in entries)
+    print(f"wrote {len(entries)} words -> {OUT}  {dict(counts)}")
     return 0
 
 if __name__ == "__main__":

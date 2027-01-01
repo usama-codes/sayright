@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL, openGraph } from "@/lib/site";
-import { byInitial, categories, displayName, wordsInCategory } from "@/lib/words";
+import { regions, wordsInRegion } from "@/lib/regions";
+import { byInitial, categories, displayName, mainReading, wordsInCategory } from "@/lib/words";
 
 type Params = { params: Promise<{ category: string }> };
 
@@ -73,6 +74,19 @@ export default async function CategoryPage({ params }: Params) {
         </p>
       </header>
 
+      {category === "places" && (
+        <section className="section">
+          <h2>UK places by area</h2>
+          <ul className="neighbours">
+            {Object.entries(regions).map(([slug, label]) => (
+              <li key={slug}>
+                <Link href={`/words/places/${slug}`}>{label}</Link> ({wordsInRegion(slug).length})
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <nav aria-label="Jump to letter">
         <ul className="letters">
           {groups.map(([letter]) => (
@@ -90,7 +104,7 @@ export default async function CategoryPage({ params }: Params) {
             {list.map((w) => (
               <li key={w.slug}>
                 <Link href={`/pronounce/${w.slug}`}>{displayName(w)}</Link>
-                <span className="resp">{w.us.syllables.map((s) => (s.stressed ? s.respell.toUpperCase() : s.respell)).join("·")}</span>
+                <span className="resp">{mainReading(w).respelling}</span>
               </li>
             ))}
           </ul>

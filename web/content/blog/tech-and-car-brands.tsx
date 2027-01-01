@@ -4,6 +4,7 @@ import type { Post } from "@/lib/blog";
 const post: Post = {
   slug: "how-to-pronounce-tech-and-car-brands",
   title: "How to pronounce tech and car brands: Hyundai, Huawei, Xiaomi, Nike",
+  metaTitle: "How to pronounce tech and car brands: Hyundai to Xiaomi",
   description:
     "Hyundai, Huawei, Xiaomi, Nvidia, Porsche, Volkswagen, Nike: how to pronounce the tech and car brand names people argue about, with American and British IPA.",
   published: "2026-12-18",

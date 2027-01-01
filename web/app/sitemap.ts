@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { allPosts } from "@/lib/blog";
+import { regions } from "@/lib/regions";
 import { categories, getWord } from "@/lib/words";
 import sitemapWords from "@/data/sitemap-words.json";
 
@@ -32,6 +33,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/words/${c}`,
       changeFrequency: "weekly" as const,
       priority: 0.8,
+    })),
+    ...Object.keys(regions).map((r) => ({
+      url: `${SITE_URL}/words/places/${r}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
     ...submittedWords().map((w) => ({
       url: `${SITE_URL}/pronounce/${w.slug}`,

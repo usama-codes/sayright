@@ -863,7 +863,8 @@ main {
   break-inside: avoid;
   padding: 3px 0;
 }
-.entries .resp {
+.entries .resp,
+.readings .resp {
   color: var(--graphite);
   font-size: 0.85rem;
   margin-left: 6px;

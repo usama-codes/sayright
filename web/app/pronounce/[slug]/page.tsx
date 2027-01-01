@@ -7,7 +7,8 @@ import { hardSoundsIn } from "@/lib/sounds";
 import JsonLd from "@/components/JsonLd";
 import { postsFeaturing } from "@/lib/blog";
 import { SITE_NAME, SITE_URL, fitting, openGraph } from "@/lib/site";
-import { allWords, categories, displayName, getWord, relatedWords, shortGloss } from "@/lib/words";
+import { regions } from "@/lib/regions";
+import { allWords, categories, displayName, getWord, mainAccent, mainReading, relatedWords, shortGloss, type Word } from "@/lib/words";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -24,12 +25,20 @@ function spoken(syllables: { respell: string; stressed: boolean; wordEnd: boolea
     .join("");
 }
 
+const ACCENT = { us: "American", uk: "British" } as const;
+
+/** Both accents, the page's main one first. */
+function readings(w: Word) {
+  const main = mainAccent(w);
+  return ([main, main === "us" ? "uk" : "us"] as const).map((accent) => ({ accent, ...w[accent] }));
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const w = getWord(slug);
   if (!w) return {};
   const name = displayName(w);
-  const say = spoken(w.us.syllables);
+  const say = w.hint || spoken(mainReading(w).syllables);
   // Search results cut titles near 60 characters and descriptions near 160, so take the
   // fullest wording that fits: drop the site name, then the respelling, then the gloss.
   const heading = `How to pronounce ${name}`;
@@ -37,8 +46,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const title = fitting(60, `${full} | ${SITE_NAME}`, full, `${heading} | ${SITE_NAME}`, heading);
   const gloss = shortGloss(w);
   const accents =
-    w.us.ipa === w.uk.ipa ? `/${w.us.ipa}/ in American and British English` : `/${w.us.ipa}/ (American), /${w.uk.ipa}/ (British)`;
-  const is = `is pronounced ${say}`;
+    w.us.ipa === w.uk.ipa
+      ? `/${w.us.ipa}/ in American and British English`
+      : readings(w).map((r) => `/${r.ipa}/ (${ACCENT[r.accent]})`).join(", ");
+  const is = w.hint || `is pronounced ${say}`;
   const listen = w.audio ? "Hear a real recording" : "Hear it";
   const cta = `${listen}, then record yourself and see which sounds to fix.`;
   const description = fitting(
@@ -63,16 +74,20 @@ export default async function WordPage({ params }: Params) {
   if (!w) notFound();
 
   const name = displayName(w);
-  const say = spoken(w.us.syllables);
-  const watch = hardSoundsIn(w.us.phonemes);
+  const main = mainReading(w);
+  const say = spoken(main.syllables);
+  const watch = hardSoundsIn(main.phonemes);
   const related = relatedWords(w);
   const guides = postsFeaturing(w.slug);
   const sameUsUk = w.us.ipa === w.uk.ipa;
-  const stressIdx = w.us.syllables.findIndex((s) => s.stressed);
+  const region = w.region ? { name: regions[w.region], path: `/words/places/${w.region}` } : null;
+  const stressIdx = main.syllables.findIndex((s) => s.stressed);
+  // "ow" can be read as in "low"; say which one it is.
+  const readsOw = main.syllables.some((s) => s.phonemes.includes("aʊ") && s.respell.includes("ow"));
   const about = w.note || w.description;
 
   const url = `${SITE_URL}/pronounce/${w.slug}`;
-  const answer = `${w.word} is pronounced ${say}. IPA: /${w.us.ipa}/ (American), /${w.uk.ipa}/ (British).`;
+  const answer = `${w.word} is pronounced ${say}${w.hint ? ` (${w.hint})` : ""}. IPA: ${readings(w).map((r) => `/${r.ipa}/ (${ACCENT[r.accent]})`).join(", ")}.`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -123,7 +138,8 @@ export default async function WordPage({ params }: Params) {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: categories[w.category], item: `${SITE_URL}/words/${w.category}` },
-          { "@type": "ListItem", position: 3, name, item: url },
+          ...(region ? [{ "@type": "ListItem", position: 3, name: region.name, item: `${SITE_URL}${region.path}` }] : []),
+          { "@type": "ListItem", position: region ? 4 : 3, name, item: url },
         ],
       },
     ],
@@ -136,25 +152,36 @@ export default async function WordPage({ params }: Params) {
       <header className="headword">
         <p className="crumbs">
           <Link href={`/words/${w.category}`}>{categories[w.category]}</Link>
-          {w.qualifier && <> · {w.qualifier}</>}
+          {region ? (
+            <>
+              {" "}
+              · <Link href={region.path}>{region.name}</Link>
+            </>
+          ) : (
+            w.qualifier && <> · {w.qualifier}</>
+          )}
         </p>
         <h1>
           How to pronounce <b>{w.word}</b>
           {w.qualifier && <span className="fine"> ({w.qualifier})</span>}
         </h1>
-        <StressWord syllables={w.us.syllables} />
+        <StressWord syllables={main.syllables} />
         <ul className="readings">
-          <li>
-            <span className="eyebrow">{sameUsUk ? "US & UK" : "US"}</span>
-            <span className="ipa">/{w.us.ipa}/</span>
-          </li>
-          {!sameUsUk && (
-            <li>
-              <span className="eyebrow">UK</span>
-              <span className="ipa">/{w.uk.ipa}/</span>
-            </li>
-          )}
+          {readings(w)
+            .slice(0, sameUsUk ? 1 : 2)
+            .map((r, i) => (
+              <li key={r.accent}>
+                <span className="eyebrow">{sameUsUk ? "US & UK" : r.accent.toUpperCase()}</span>
+                <span className="ipa">/{r.ipa}/</span>
+                {i > 0 && r.respelling !== main.respelling && <span className="resp">{r.respelling}</span>}
+              </li>
+            ))}
         </ul>
+        {(w.hint || readsOw) && (
+          <p className="gloss">
+            {w.hint ? `${w.word} ${w.hint}.` : "The “ow” here rhymes with “cow”."}
+          </p>
+        )}
         {about && (
           <p className="gloss">
             {about}
@@ -175,14 +202,15 @@ export default async function WordPage({ params }: Params) {
         speakAs={w.sayAs}
         ipa={{ us: w.us.ipa, uk: w.uk.ipa }}
         recording={w.audio}
+        defaultAccent={mainAccent(w)}
       />
 
-      {w.us.syllables.length > 1 && (
+      {main.syllables.length > 1 && (
         <section className="section">
           <h2>Where the stress goes</h2>
           <p>
-            {w.word} has {w.us.syllables.length} syllables. The {ordinal(stressIdx + 1)} one,{" "}
-            <b>{w.us.syllables[stressIdx]?.respell}</b>, is the loud one: say it longer and higher
+            {w.word} has {main.syllables.length} syllables. The {ordinal(stressIdx + 1)} one,{" "}
+            <b>{main.syllables[stressIdx]?.respell}</b>, is the loud one: say it longer and higher
             than the rest. The others are short and relaxed.
           </p>
         </section>
@@ -222,7 +250,7 @@ export default async function WordPage({ params }: Params) {
 
       {related.length > 0 && (
         <section className="section">
-          <h2>Nearby in {categories[w.category].toLowerCase()}</h2>
+          <h2>{region ? `More places in ${region.name}` : `Nearby in ${categories[w.category].toLowerCase()}`}</h2>
           <ul className="neighbours">
             {related.map((r) => (
               <li key={r.slug}>
@@ -230,6 +258,11 @@ export default async function WordPage({ params }: Params) {
               </li>
             ))}
           </ul>
+          {region && (
+            <p>
+              <Link href={region.path}>How to pronounce place names in {region.name}</Link>
+            </p>
+          )}
         </section>
       )}
     </article>

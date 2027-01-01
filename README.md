@@ -73,7 +73,12 @@ uv run python scripts/build_words.py         # -> web/data/words.json
 Delete `data/wiki_cache/<category>.jsonl` to re-fetch a category.
 
 Fix a wrong harvested entry in `data/wiki_overrides.json` (exclude it, move its category or correct its IPA), then
-re-run `build_words.py`. Don't edit `wiki_words.jsonl` or `words.json`: both are regenerated.
+re-run `build_words.py`. Its `hint` section adds a plain comparison ("rhymes with cow") for short names whose
+respelling is easy to misread; the hint also goes in the page title. Don't edit `wiki_words.jsonl` or `words.json`: both are regenerated.
+
+UK places lead with the British pronunciation and get a county and a region page (`/words/places/<region>`). The
+county comes from the Wikipedia description; if the build says "no county for UK place", add it to `COUNTY_OF_SLUG`
+in `build_words.py`. A new region needs an entry in `REGIONS` there and an intro in `web/lib/regions.ts`.
 
 ## Deploy (current setup)
 

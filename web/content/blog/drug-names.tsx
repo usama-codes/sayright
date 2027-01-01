@@ -5,6 +5,7 @@ import type { Post } from "@/lib/blog";
 const post: Post = {
   slug: "how-to-pronounce-common-drug-names",
   title: "How to pronounce common drug names: a guide for patients and students",
+  metaTitle: "How to pronounce common drug names: a simple guide",
   description:
     "How to say ibuprofen, levothyroxine, semaglutide, quetiapine and other common medicines, plus the drug-name endings that tell you where the stress goes.",
   published: "2026-12-18",
