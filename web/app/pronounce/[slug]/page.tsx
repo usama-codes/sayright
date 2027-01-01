@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import LinkedText from "@/components/LinkedText";
 import PracticeWidget from "@/components/PracticeWidget";
 import StressWord from "@/components/StressWord";
 import { hardSoundsIn } from "@/lib/sounds";
 import JsonLd from "@/components/JsonLd";
 import { postsFeaturing } from "@/lib/blog";
 import { SITE_NAME, SITE_URL, fitting, openGraph } from "@/lib/site";
+import { placeNote } from "@/lib/place-notes";
 import { regions } from "@/lib/regions";
 import { allWords, categories, displayName, getWord, mainAccent, mainReading, relatedWords, shortGloss, type Word } from "@/lib/words";
 
@@ -84,6 +86,7 @@ export default async function WordPage({ params }: Params) {
   const stressIdx = main.syllables.findIndex((s) => s.stressed);
   // "ow" can be read as in "low"; say which one it is.
   const readsOw = main.syllables.some((s) => s.phonemes.includes("aʊ") && s.respell.includes("ow"));
+  const note = placeNote(w.slug);
   const about = w.note || w.description;
 
   const url = `${SITE_URL}/pronounce/${w.slug}`;
@@ -204,6 +207,27 @@ export default async function WordPage({ params }: Params) {
         recording={w.audio}
         defaultAccent={mainAccent(w)}
       />
+
+      {note && (
+        <section className="section prose">
+          <h2>How to say {w.word}</h2>
+          <p>
+            <LinkedText parts={note.say} />
+          </p>
+          <h2>Where the name comes from</h2>
+          <p>
+            <LinkedText parts={note.why} />
+            {w.source && (
+              <>
+                {" "}
+                <a href={w.source} rel="nofollow noopener" target="_blank">
+                  Wikipedia
+                </a>
+              </>
+            )}
+          </p>
+        </section>
+      )}
 
       {main.syllables.length > 1 && (
         <section className="section">

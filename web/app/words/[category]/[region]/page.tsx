@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
+import LinkedText from "@/components/LinkedText";
 import { SITE_NAME, SITE_URL, fitting, openGraph } from "@/lib/site";
 import { regionIntro, regionPatterns, regions, wordsInRegion } from "@/lib/regions";
 import { categories, displayName, mainReading, type Word } from "@/lib/words";
@@ -87,9 +88,7 @@ export default async function RegionPage({ params }: Params) {
           How to pronounce <b>{name}</b> place names
         </h1>
         <p className="gloss">
-          {regionIntro(region).map((part, i) =>
-            typeof part === "string" ? part : <Place key={i} w={part} />,
-          )}
+          <LinkedText parts={regionIntro(region)} />
         </p>
       </header>
 

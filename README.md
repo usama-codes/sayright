@@ -78,7 +78,8 @@ respelling is easy to misread; the hint also goes in the page title. Don't edit 
 
 UK places lead with the British pronunciation and get a county and a region page (`/words/places/<region>`). The
 county comes from the Wikipedia description; if the build says "no county for UK place", add it to `COUNTY_OF_SLUG`
-in `build_words.py`. A new region needs an entry in `REGIONS` there and an intro in `web/lib/regions.ts`.
+in `build_words.py`. Written notes for a place (the usual slip, and the name's origin) go in
+`web/lib/place-notes.ts`. A new region needs an entry in `REGIONS` there and an intro in `web/lib/regions.ts`.
 
 ## Deploy (current setup)
 

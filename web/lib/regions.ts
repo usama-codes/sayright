@@ -1,4 +1,5 @@
 import data from "@/data/words.json";
+import { linked, type TextPart } from "@/lib/linked";
 import { allWords, mainReading, type Word } from "@/lib/words";
 
 /**
@@ -65,17 +66,10 @@ const INTROS: Record<string, string> = {
     "The “gh” in [[keighley]] turns into a “th”, which nobody guesses. [[masham]] has no “sh” sound, [[knaresborough]] has a silent k, and [[brough-east-riding-of-yorkshire]] rhymes with “rough”.",
 };
 
-export type IntroPart = string | Word;
-
-export function regionIntro(region: string): IntroPart[] {
+export function regionIntro(region: string): TextPart[] {
   const text = INTROS[region];
   if (!text) throw new Error(`lib/regions.ts: no intro for region "${region}"`);
-  return text.split(/\[\[(.+?)\]\]/).map((part, i) => {
-    if (i % 2 === 0) return part;
-    const w = wordsInRegion(region).find((r) => r.slug === part);
-    if (!w) throw new Error(`lib/regions.ts: "${part}" is not a place in "${region}"`);
-    return w;
-  });
+  return linked(text);
 }
 
 export function wordsInRegion(region: string): Word[] {
