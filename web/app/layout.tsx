@@ -62,6 +62,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="colophon">
           <div className="wrap">
             <p>
+              <Link href="/pronunciation-checker">Free pronunciation checker</Link>: type any word and
+              test how you say it.
+            </p>
+            <p>
               {SITE_NAME} listens for individual speech sounds using a phoneme-recognition model.
               Recordings are checked and deleted, never stored.
             </p>

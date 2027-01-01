@@ -21,6 +21,7 @@ function submittedWords() {
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/pronunciation-checker`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/quiz/british-place-names`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/suggest`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.8 },

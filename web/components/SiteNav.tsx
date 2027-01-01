@@ -89,6 +89,9 @@ export default function SiteNav({ topics }: { topics: Topic[] }) {
             Home
           </Link>
           {links}
+          <Link href="/pronunciation-checker" aria-current={pathname === "/pronunciation-checker" ? "page" : undefined} onClick={() => setOpen(false)}>
+            Pronunciation checker
+          </Link>
           <Link href="/quiz/british-place-names" aria-current={pathname === "/quiz/british-place-names" ? "page" : undefined} onClick={() => setOpen(false)}>
             Place names quiz
           </Link>
