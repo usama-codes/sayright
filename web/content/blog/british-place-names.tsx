@@ -259,7 +259,8 @@ const post: Post = {
           didn&apos;t. There are hundreds more in the <Link href="/words/places">places A–Z</Link>, including
           area guides to <Link href="/words/places/yorkshire">Yorkshire</Link>,{" "}
           <Link href="/words/places/devon">Devon</Link>, <Link href="/words/places/norfolk">Norfolk</Link>{" "}
-          and <Link href="/words/places/london">London</Link>.
+          and <Link href="/words/places/london">London</Link>. Then test yourself with the{" "}
+          <Link href="/quiz/british-place-names">British place names quiz</Link>.
         </p>
       ),
     },

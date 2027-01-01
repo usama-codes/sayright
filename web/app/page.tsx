@@ -77,6 +77,11 @@ export default function Home() {
         <WordSearch index={index} />
       </section>
 
+      <p>
+        <b>Think you can say Leicester and Keighley?</b>{" "}
+        <Link href="/quiz/british-place-names">Take the British place names quiz</Link>.
+      </p>
+
       <ul className="topics">
         {Object.entries(categories).map(([slug, name]) => {
           const list = wordsInCategory(slug);
