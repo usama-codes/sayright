@@ -5,6 +5,7 @@ description = "SayRight pronunciation scoring API (wav2vec2 phoneme recognition 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "azure-data-tables>=12.5",
     "fastapi>=0.115",
     "numpy>=2.0",
     "python-multipart>=0.0.9",
