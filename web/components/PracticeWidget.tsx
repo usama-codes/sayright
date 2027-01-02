@@ -24,6 +24,7 @@ type Props = {
   /** A real recording (Wikimedia Commons), preferred over synthetic speech. */
   recording?: Audio | null;
   defaultAccent?: Accent;
+  onAccentChange?: (accent: Accent) => void;
 };
 
 const MAX_MS = 5000;
@@ -36,7 +37,7 @@ const STATUS_LABEL: Record<Step["status"], string> = {
   extra: "added",
 };
 
-export default function PracticeWidget({ text, speakAs, ipa, recording, defaultAccent = "us" }: Props) {
+export default function PracticeWidget({ text, speakAs, ipa, recording, defaultAccent = "us", onAccentChange }: Props) {
   const [accent, setAccent] = useState<Accent>(defaultAccent);
   const [state, setState] = useState<"idle" | "recording" | "scoring">("idle");
   const [result, setResult] = useState<ScoreResult | null>(null);
@@ -48,6 +49,8 @@ export default function PracticeWidget({ text, speakAs, ipa, recording, defaultA
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
+      // Leaving mid-recording throws the attempt away instead of scoring it.
+      if (recorder.current) recorder.current.onstop = null;
       recorder.current?.stream.getTracks().forEach((t) => t.stop());
     },
     [],
@@ -67,6 +70,7 @@ export default function PracticeWidget({ text, speakAs, ipa, recording, defaultA
 
   const switchAccent = (a: Accent) => {
     setAccent(a);
+    onAccentChange?.(a);
     setResult(null);
     setError(null);
   };
@@ -111,7 +115,7 @@ export default function PracticeWidget({ text, speakAs, ipa, recording, defaultA
       try {
         const res = await fetch(`${API_URL}/api/score`, { method: "POST", body: form });
         const body = await res.json().catch(() => null);
-        if (!res.ok) throw new Error(body?.detail ?? `Scoring failed (error ${res.status}). Try again.`);
+        if (!res.ok) throw new Error(body?.detail ?? "The scoring server isn't available right now. Please try again later.");
         const r = body as ScoreResult;
         setResult(r);
         track("scored", {

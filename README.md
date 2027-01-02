@@ -76,6 +76,9 @@ Fix a wrong harvested entry in `data/wiki_overrides.json` (exclude it, move its 
 re-run `build_words.py`. Its `hint` section adds a plain comparison ("rhymes with cow") for short names whose
 respelling is easy to misread; the hint also goes in the page title. Don't edit `wiki_words.jsonl` or `words.json`: both are regenerated.
 
+`/pronunciation-checker` scores any typed word or phrase. Dictionary words use their curated IPA (from the static
+`/pronunciation-checker/words.json`); anything else is left to espeak in the API.
+
 UK places lead with the British pronunciation and get a county and a region page (`/words/places/<region>`). The
 county comes from the Wikipedia description; if the build says "no county for UK place", add it to `COUNTY_OF_SLUG`
 in `build_words.py`. Written notes for a place (the usual slip, and the name's origin) go in

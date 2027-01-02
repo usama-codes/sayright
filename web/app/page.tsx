@@ -29,17 +29,6 @@ const jsonLd = {
       description: SITE_DESCRIPTION,
       inLanguage: "en",
     },
-    {
-      "@type": "WebApplication",
-      name: `${SITE_NAME} pronunciation checker`,
-      url: `${SITE_URL}/`,
-      applicationCategory: "EducationalApplication",
-      operatingSystem: "Any (web browser with a microphone)",
-      isAccessibleForFree: true,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      description:
-        "Record yourself saying a word and get sound-by-sound feedback against American or British pronunciation.",
-    },
   ],
 };
 
@@ -57,7 +46,7 @@ export default function Home() {
         <StressWord syllables={demo.us.syllables} />
         <p className="lede">
           The big part is the stressed syllable. Hear it, say it into your mic, and you&apos;ll see
-          which sounds you got right and which to fix. It&apos;s a free pronunciation checker for{" "}
+          which sounds you got right and which to fix. It&apos;s a free <Link href="/pronunciation-checker">pronunciation checker</Link> for{" "}
           {allWords().length.toLocaleString("en")} names, brands, places, foods and medical terms, in
           American and British English.
         </p>
