@@ -1,11 +1,13 @@
 """Visitor word suggestions: words people want added to the dictionary.
 
-On Modal (SAYRIGHT_STORE=modal) they live in a persistent modal.Dict; anywhere
-else in a local JSON file, so the API still runs without Modal.
+On Azure (SAYRIGHT_STORE=azure) they live in a storage table and on Modal
+(SAYRIGHT_STORE=modal) in a persistent modal.Dict; anywhere else in a local JSON
+file, so the API still runs without either.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -15,6 +17,7 @@ import unicodedata
 from pathlib import Path
 
 DICT_NAME = "sayright-suggestions"
+TABLE_NAME = "suggestions"
 CATEGORIES = {"names", "places", "brands", "food", "medical", "tricky", "other"}
 MAX_NOTES = 5
 
@@ -77,6 +80,39 @@ class _ModalStore(_Store):
         return [v for _, v in self.d.items()]
 
 
+class _AzureStore(_Store):
+    """One table row per word, holding the entry as JSON."""
+
+    def __init__(self, connection: str) -> None:
+        from azure.data.tables import TableServiceClient
+
+        service = TableServiceClient.from_connection_string(connection)
+        self.t = service.create_table_if_not_exists(TABLE_NAME)
+
+    @staticmethod
+    def _row(key: str) -> str:
+        # row keys can't contain / \ # ? or control characters, so encode the word
+        return base64.urlsafe_b64encode(key.encode()).decode()
+
+    def get(self, key: str) -> dict | None:
+        from azure.core.exceptions import ResourceNotFoundError
+
+        try:
+            return json.loads(self.t.get_entity("word", self._row(key))["data"])
+        except ResourceNotFoundError:
+            return None
+
+    def put(self, key: str, value: dict) -> None:
+        self.t.upsert_entity({
+            "PartitionKey": "word",
+            "RowKey": self._row(key),
+            "data": json.dumps(value, ensure_ascii=False),
+        })
+
+    def items(self) -> list[dict]:
+        return [json.loads(e["data"]) for e in self.t.list_entities()]
+
+
 _store: _Store | None = None
 
 
@@ -85,6 +121,8 @@ def store() -> _Store:
     if _store is None:
         if os.environ.get("SAYRIGHT_STORE") == "modal":
             _store = _ModalStore()
+        elif os.environ.get("SAYRIGHT_STORE") == "azure":
+            _store = _AzureStore(os.environ["SAYRIGHT_STORAGE"])
         else:
             path = os.environ.get("SAYRIGHT_SUGGESTIONS_FILE", "suggestions.json")
             _store = _FileStore(Path(path))

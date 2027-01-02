@@ -75,3 +75,38 @@ def test_rate_limit_sweeps_idle_ips(monkeypatch):
 
     main._rate_limit(Request({"type": "http", "headers": [], "client": ("d", 1)}), hits=hits)
     assert set(hits) == {"d"}
+
+
+def test_azure_store(monkeypatch):
+    from azure.core.exceptions import ResourceNotFoundError
+    from azure.data.tables import TableServiceClient
+
+    from sayright_api import suggestions
+
+    rows: dict[str, dict] = {}
+
+    class FakeTable:
+        def get_entity(self, partition, row):
+            if row not in rows:
+                raise ResourceNotFoundError("missing")
+            return rows[row]
+
+        def upsert_entity(self, entity):
+            assert not set(entity["RowKey"]) & set("/\\#?")
+            rows[entity["RowKey"]] = entity
+
+        def list_entities(self):
+            return iter(rows.values())
+
+    monkeypatch.setattr(TableServiceClient, "create_table_if_not_exists", lambda self, name: FakeTable())
+    monkeypatch.setenv("SAYRIGHT_STORE", "azure")
+    monkeypatch.setenv(
+        "SAYRIGHT_STORAGE", "DefaultEndpointsProtocol=https;AccountName=a;AccountKey=aaaa;EndpointSuffix=core.windows.net"
+    )
+    monkeypatch.setattr(suggestions, "_store", None)
+
+    suggestions.add("Siobhán", "names", None)
+    assert suggestions.add("siobhán", None, "Irish name")["count"] == 2
+    suggestions.add("A/B #1?", None, None)
+    assert suggestions.stats() == {"words": 2, "suggestions": 3}
+    assert suggestions.all_items()[0]["word"] == "Siobhán"
