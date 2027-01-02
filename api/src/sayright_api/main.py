@@ -34,7 +34,7 @@ app.add_middleware(
 )
 
 # How many reverse proxies you run in front of the API that each append the caller's address
-# to X-Forwarded-For (e.g. 1 for a single nginx). Leave at 0 on Modal: it puts the real
+# to X-Forwarded-For (e.g. 1 for a single nginx or Azure Container Apps). Leave at 0 on Modal: it puts the real
 # client address in request.client and strips any X-Forwarded-For the client sends. Never
 # read the *leftmost* entry: the client writes that one itself, so it can be anything.
 TRUSTED_PROXIES = int(os.environ.get("SAYRIGHT_TRUSTED_PROXIES", "0"))

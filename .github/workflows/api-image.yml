@@ -3,7 +3,7 @@ name: API image
 # Builds the scoring API container and pushes it to ghcr.io/<owner>/sayright-api.
 on:
   push:
-    branches: [main, azure-api]
+    branches: [main]
     paths: ["api/**", ".github/workflows/api-image.yml"]
   workflow_dispatch:
 

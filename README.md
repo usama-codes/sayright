@@ -87,14 +87,26 @@ in `build_words.py`. Written notes for a place (the usual slip, and the name's o
   and `NEXT_PUBLIC_SITE_URL`. The project's Root Directory is `web`, so pushes to `main` deploy to production and
   pull requests get preview deployments. To deploy by hand, run `npx vercel deploy --prod` from the **repo root**
   (running it inside `web/` would look for `web/web`).
-- **API:** Modal (free Starter credits, scales to zero) at
-  https://usama-codes--sayright-api-api-web.us-east.modal.run. Deploy with:
+- **API:** Azure Container Apps (Azure for Students, scales to zero), resource group `sayright`, region `austriaeast`, at
+  https://sayright-api.victoriouspebble-e266c08d.austriaeast.azurecontainerapps.io. 2 vCPU, 4 GB, at most 2 replicas.
+  - Pushing API changes to `main` runs `.github/workflows/api-image.yml`, which publishes
+    `ghcr.io/usama-codes/sayright-api:<commit sha>`. It doesn't deploy. To deploy, run this in
+    [Azure Cloud Shell](https://shell.azure.com/bash):
+    ```bash
+    az containerapp update -n sayright-api -g sayright --image ghcr.io/usama-codes/sayright-api:<commit sha>
+    ```
+  - It's an "express" environment: fast cold starts, but no Azure Files mounts or custom domains. Word suggestions
+    are in the `suggestions` table of the `sayrightdata…` storage account.
+  - The page pings `/api/health` on load to wake the server early. A cold start took 18 s (2 Jan 2027).
+  - Read the suggestions key with
+    `az containerapp secret show -n sayright-api -g sayright --secret-name admin-key --query value -o tsv`.
+  - The student credit lasts a year and has to be renewed.
+- **Modal** (previous API host, `api/modal_app.py`) now needs a payment card. To use it again:
   ```bash
   cd api && SAYRIGHT_CORS=http://localhost:3000 \
     SAYRIGHT_CORS_REGEX='https://sayright[a-z0-9-]*[.]vercel[.]app' \
     uv run --with modal modal deploy modal_app.py
   ```
-  - Cold start is about 20–30 s, and the page pings `/api/health` on load to wake the server early.
   - Don't put backslashes in env values: Modal's image `ENV` step rejects them.
 - **Hugging Face Spaces** (Docker) now needs a PRO subscription. `api/Dockerfile` and the Space README
   front-matter are ready for it. The same image also runs on Fly.io and Railway.
@@ -114,7 +126,9 @@ in `build_words.py`. Written notes for a place (the usual slip, and the name's o
 | `SAYRIGHT_QUANTIZE` | `1` | int8 dynamic quantization (same accuracy, about 35% faster) |
 | `SAYRIGHT_THREADS` | `4` | torch CPU threads |
 | `SAYRIGHT_RATE_LIMIT` | `30` | score requests per minute per IP (in memory) |
-| `SAYRIGHT_TRUSTED_PROXIES` | `0` | reverse proxies in front of the API that append to `X-Forwarded-For`; keep `0` on Modal |
+| `SAYRIGHT_TRUSTED_PROXIES` | `0` | reverse proxies in front of the API that append to `X-Forwarded-For`; `1` on Azure, `0` on Modal |
+| `SAYRIGHT_STORE` | file | where word suggestions go: `azure`, `modal`, or a local JSON file |
+| `SAYRIGHT_STORAGE` | none | storage account connection string, for `SAYRIGHT_STORE=azure` |
 | `SAYRIGHT_PRELOAD` | `1` | load the model at startup |
 
 ## Roadmap
